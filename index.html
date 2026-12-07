@@ -3,33 +3,183 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Objets en vue — Assistance</title>
-<meta name="description" content="Objets en vue, un jeu d'objets cachés sans chrono pour iPhone et iPad : aide et contact.">
+<title>Objets en vue — Jeu d'objets cachés pour iPad et iPhone</title>
+<meta name="description" content="Objets en vue, un jeu d'objets cachés pour iPad et iPhone : de grandes scènes peintes à explorer, des objets à retrouver, sans chrono ni pénalité. Gratuit, sans publicité, sans compte, hors ligne.">
+<meta property="og:title" content="Objets en vue — Jeu d'objets cachés pour iPad et iPhone">
+<meta property="og:description" content="De grandes scènes peintes à explorer tranquillement : glissez, zoomez, retrouvez les objets. Sans chrono, sans publicité, hors ligne.">
+<meta property="og:image" content="https://magicthp.github.io/objetsenvue/img/ipad-2-partie.jpg">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Objets en vue">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
-<meta name="apple-itunes-app" content="app-id=6843666772">
-<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6;color:#253A33;background:#F7F4EC}
-header{background:#245B4B;color:#F7F4EC;padding:56px 24px 40px;text-align:center}
-header img{width:96px;height:96px;border-radius:22px}
-h1{margin:.6rem 0 0;font-family:"New York",Georgia,serif;font-size:2.4rem;font-weight:500}header p{margin:.4rem 0 0;color:#DCE9E2}
-main{max-width:640px;margin:0 auto;padding:24px}h2{margin-top:2rem;font-size:1.2rem}a{color:#245B4B}
-footer{max-width:640px;margin:0 auto;padding:24px;color:#4B5D55;font-size:.9rem}
-@media (prefers-color-scheme:dark){body{background:#151D1B;color:#F4F1E8}a{color:#B4DBC2}footer{color:#D3DDD5}}</style>
+<style>
+:root{
+  --fond:#F7F4EC; --carte:#FFFDF8; --texte:#253A33; --doux:#4B5D55; --vert:#245B4B; --vert-clair:#DCE9E2;
+  --cuivre:#A35B2A; --trait:#E2DCCD; --ombre:0 10px 30px rgba(36,58,51,.12);
+  --serif:"New York","Iowan Old Style",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --fond:#151D1B; --carte:#1D2826; --texte:#F4F1E8; --doux:#C9D4CD; --vert:#B4DBC2; --vert-clair:#24423A;
+  --cuivre:#E4A273; --trait:#2E3B38; --ombre:0 10px 30px rgba(0,0,0,.35);
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:1.1875rem;line-height:1.6;color:var(--texte);background:var(--fond)}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--vert)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.2;color:var(--vert)}
+h2{font-size:clamp(1.7rem,4vw,2.3rem);margin:0 0 .6rem}
+h3{font-size:1.35rem;margin:0 0 .3rem}
+.page{max-width:1080px;margin:0 auto;padding:0 20px}
+section{padding:56px 0;border-top:1px solid var(--trait)}
+.chapeau{font-size:1.25rem;color:var(--doux);max-width:40em;margin:0 0 1.5rem}
+.entete{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding:56px 0 64px}
+.marque{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.marque img{width:76px;height:76px;border-radius:18px;box-shadow:var(--ombre)}
+.marque span{font-family:var(--serif);font-size:1.6rem;font-weight:600;color:var(--vert)}
+.entete h1{font-size:clamp(2.4rem,6vw,3.6rem);margin:0 0 .8rem}
+.entete h1 em{font-style:normal;color:var(--cuivre)}
+.entete p.accroche{font-size:1.3rem;margin:0 0 1.6rem;max-width:30em}
+.bientot{display:inline-flex;align-items:center;min-height:60px;padding:0 24px;border-radius:16px;border:2px solid var(--vert);color:var(--vert);font-weight:600}
+.sortie{margin:.8rem 0 0;color:var(--doux);font-size:1rem}
+.badges{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:1.6rem 0 0}
+.badges li{padding:8px 16px;border-radius:999px;background:var(--vert-clair);color:var(--texte);font-size:1rem;font-weight:500}
+.ecran-ipad{border-radius:22px;overflow:hidden;box-shadow:var(--ombre);border:8px solid #1f2523}
+.temps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:32px}
+.temps figure{margin:0;background:var(--carte);border:1px solid var(--trait);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:18px}
+.temps .num{display:inline-flex;width:40px;height:40px;border-radius:50%;align-items:center;justify-content:center;background:var(--cuivre);color:#fff;font-weight:700;margin-bottom:8px}
+.temps p{margin:0;color:var(--doux)}
+.ecran-iphone{border-radius:26px;overflow:hidden;border:6px solid #1f2523;max-width:260px;margin:auto auto 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.duo.inverse > :first-child{order:2}
+.liste{padding:0;margin:0;list-style:none}
+.liste li{padding:10px 0 10px 34px;position:relative;border-bottom:1px solid var(--trait)}
+.liste li::before{content:"";position:absolute;left:4px;top:20px;width:14px;height:14px;border-radius:50%;border:3px solid var(--cuivre)}
+.questions{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;margin-top:24px}
+.questions div{background:var(--carte);border:1px solid var(--trait);border-radius:18px;padding:20px 22px}
+.questions strong{display:block;margin-bottom:4px}
+.questions p{margin:0;color:var(--doux)}
+.telechargements{display:flex;flex-wrap:wrap;gap:12px;list-style:none;padding:0;margin:20px 0 0}
+.telechargements a{display:inline-flex;align-items:center;min-height:60px;padding:0 20px;border-radius:14px;border:2px solid var(--vert);text-decoration:none;font-weight:600}
+footer{border-top:1px solid var(--trait);padding:32px 0 48px;color:var(--doux);font-size:1rem}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:10px}
+footer nav a{display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:820px){
+  .entete,.duo,.questions{grid-template-columns:1fr;gap:32px}
+  .duo.inverse > :first-child{order:0}
+  .temps{grid-template-columns:1fr}
+  .entete{padding-top:32px}
+}
+</style>
 </head>
 <body>
-<header><img src="favicon.png" alt=""><h1>Objets en vue</h1><p>Objets cachés, sans chrono · iPhone et iPad</p></header>
-<main>
-<p>De grandes scènes peintes à explorer tranquillement : on glisse, on zoome, on retrouve les objets de la barre. Pas de chrono, pas de pénalité, et on reprend où l'on s'était arrêté.</p>
-<h2>Questions fréquentes</h2>
-<p><strong>Je ne trouve pas un objet.</strong> Touchez-le dans la barre, puis l'ampoule : l'indice montre la zone où il se cache. Il revient toutes les 20 secondes, sans limite.</p>
-<p><strong>Comment zoomer ?</strong> Pincez l'image, ou touchez-la deux fois. La petite carte en bas à droite montre où vous êtes ; touchez-la pour l'agrandir.</p>
-<p><strong>Une scène est verrouillée.</strong> Finir une scène ouvre la suivante du même monde.</p>
-<p><strong>Ma progression est-elle sauvegardée ?</strong> Oui, sur l'appareil, sans compte.</p>
-<h2>Nous écrire</h2>
-<p>Un objet introuvable, mal reconnu, une idée de scène ? Dans l'app : Réglages › « Donner mon avis ». Ou directement : <a href="mailto:objectsahoy@icloud.com">objectsahoy@icloud.com</a>.</p>
-<h2>In English</h2>
-<p>Objets en vue is a calm hidden-object game for iPhone and iPad, in French. For help, write to <a href="mailto:objectsahoy@icloud.com">objectsahoy@icloud.com</a>.</p>
-<p><a href="confidentialite.html">Politique de confidentialité · Privacy policy</a></p>
-</main>
-<footer>© 2026 Thibaud Piquet</footer>
+<div class="page">
+
+<header class="entete">
+  <div>
+    <div class="marque"><img src="img/icone.png" alt="" width="76" height="76"><span>Objets en vue</span></div>
+    <h1>Explorez, cherchez, <em>trouvez</em>.</h1>
+    <p class="accroche">De grandes scènes peintes à parcourir tranquillement&nbsp;: glissez, zoomez, et retrouvez les objets de la liste. À votre rythme, sans chrono.</p>
+    <span class="bientot">Bientôt sur l'App Store</span>
+    <p class="sortie">Gratuit, pour iPad et iPhone. <a href="#comment">Voir comment on joue</a></p>
+    <ul class="badges" aria-label="En bref">
+      <li>Gratuit</li><li>Sans publicité</li><li>Sans compte</li><li>Hors ligne</li>
+    </ul>
+  </div>
+  <img class="ecran-ipad" src="img/ipad-2-partie.jpg" width="1050" height="1400" alt="Une partie sur iPad : la plage peinte, avec la jetée, les baigneurs et la promenade, et en bas la barre des objets à trouver.">
+</header>
+
+<section id="comment">
+  <h2>Une partie en trois temps</h2>
+  <p class="chapeau">Rien à apprendre&nbsp;: on regarde, on touche, on trouve.</p>
+  <div class="temps">
+    <figure>
+      <div><span class="num">1</span><h3>Explorer</h3><p>Une plage, un marché de Noël, un immeuble ouvert sur ses appartements… Glissez pour parcourir la scène, pincez pour zoomer sur les détails.</p></div>
+      <img class="ecran-iphone" src="img/iphone-2-partie.jpg" width="598" height="1300" alt="La plage sur iPhone, avec la barre des objets à trouver en bas." loading="lazy">
+    </figure>
+    <figure>
+      <div><span class="num">2</span><h3>Trouver</h3><p>Touchez un objet de la barre quand vous le voyez dans l'image. Certains sont cachés en plusieurs exemplaires&nbsp;: le compteur vous dit combien il en reste.</p></div>
+      <img class="ecran-iphone" src="img/iphone-1-accueil.jpg" width="598" height="1300" alt="L'accueil sur iPhone : la scène à jouer et les mondes à découvrir." loading="lazy">
+    </figure>
+    <figure>
+      <div><span class="num">3</span><h3>Un coup de pouce</h3><p>Un objet résiste&nbsp;? Choisissez-le dans la barre, puis touchez l'ampoule&nbsp;: l'indice montre la zone où il se cache.</p></div>
+      <img class="ecran-iphone" src="img/iphone-3-indice.jpg" width="598" height="1300" alt="Un indice sur iPhone : un cercle pointillé entoure la zone où se cache le petit poulpe, sous la jetée." loading="lazy">
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="duo">
+    <div>
+      <h2>Des scènes chaleureuses, où chaque chose est à sa place</h2>
+      <p class="chapeau">Pas de foule ni d'objets semés au hasard&nbsp;: le petit poulpe se cache sous la jetée, les lunettes sont restées sur la serviette. On cherche là où il serait logique de trouver.</p>
+      <ul class="liste">
+        <li>Aucun chronomètre, aucune pénalité, aucun score.</li>
+        <li>Toucher à côté ne coûte rien.</li>
+        <li>Un indice dès que vous le souhaitez, sans limite.</li>
+        <li>Chaque scène se rejoue avec d'autres objets à trouver.</li>
+      </ul>
+    </div>
+    <img class="ecran-ipad" src="img/ipad-1-accueil.jpg" width="1050" height="1400" alt="L'accueil sur iPad : la plage mise en avant, les filtres et les scènes du bord de mer." loading="lazy">
+  </div>
+</section>
+
+<section>
+  <div class="duo inverse">
+    <div>
+      <h2>23 scènes dans six mondes</h2>
+      <p class="chapeau">Bord de mer, Noël, village de montagne, grande ville, campagne, et les maisons de toujours&nbsp;: grenier, bibliothèque, maison des grands-parents.</p>
+      <ul class="liste">
+        <li>Finir une scène ouvre la suivante de son monde.</li>
+        <li>On reprend où l'on s'était arrêté.</li>
+        <li>Vos parties restent sur votre appareil.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Pensé pour être joué confortablement</h2>
+      <p class="chapeau">Le jeu suit la taille de texte de votre iPad ou de votre iPhone, jusqu'aux plus grandes. Grands boutons, zones à toucher généreuses, aucune animation indispensable.</p>
+      <p>Il se joue seul, ou à deux autour du même iPad&nbsp;: «&nbsp;Là, sous la jetée&nbsp;!&nbsp;»</p>
+    </div>
+  </div>
+</section>
+
+<section id="aide">
+  <h2>Aide</h2>
+  <p class="chapeau">Une question, un objet introuvable, une idée de scène&nbsp;? Dans le jeu&nbsp;: Réglages › Donner mon avis. Ou par e-mail&nbsp;: <a href="mailto:objectsahoy@icloud.com">objectsahoy@icloud.com</a>.</p>
+  <p>Pour un objet introuvable ou mal reconnu, indiquez-nous la scène et l'objet. Une capture d'écran aide beaucoup.</p>
+  <div class="questions">
+    <div><strong>Je ne trouve pas un objet.</strong><p>Touchez-le dans la barre, puis l'ampoule&nbsp;: l'indice montre la zone. Il revient toutes les 20 secondes.</p></div>
+    <div><strong>Comment zoomer&nbsp;?</strong><p>Pincez l'image, ou touchez-la deux fois. La petite carte en bas à droite montre où vous êtes.</p></div>
+    <div><strong>Une scène est verrouillée.</strong><p>Finir une scène ouvre la suivante du même monde.</p></div>
+    <div><strong>Faut-il une connexion ou un compte&nbsp;?</strong><p>Non. Le jeu fonctionne hors ligne, sans compte, sans inscription, sans publicité.</p></div>
+    <div><strong>Sur quels appareils&nbsp;?</strong><p>iPad et iPhone, avec iPadOS ou iOS 17 ou plus récent.</p></div>
+    <div><strong>Mes données&nbsp;?</strong><p>L'app n'envoie rien d'elle-même. Si vous nous écrivez, votre e-mail ne sert qu'à vous répondre. Voir la <a href="confidentialite.html">politique de confidentialité</a>.</p></div>
+  </div>
+</section>
+
+<section id="presse">
+  <h2>Presse</h2>
+  <p class="chapeau">Objets en vue est un jeu d'objets cachés, gratuit, pour iPad et iPhone&nbsp;: de grandes scènes peintes à explorer, des objets à retrouver, sans chrono, sans pénalité, sans publicité. Créé par Thibaud Piquet, développeur indépendant, auteur de Mots en vue.</p>
+  <p>Vous préparez un article&nbsp;? Écrivez-nous&nbsp;: <a href="mailto:objectsahoy@icloud.com">objectsahoy@icloud.com</a>.</p>
+  <ul class="telechargements">
+    <li><a href="img/icone.png" download>Icône (PNG)</a></li>
+    <li><a href="img/ipad-2-partie.jpg" download>Capture iPad · partie</a></li>
+    <li><a href="img/iphone-3-indice.jpg" download>Capture iPhone · indice</a></li>
+  </ul>
+</section>
+
+<section lang="en">
+  <h2>In English</h2>
+  <p>Objets en vue is a calm hidden-object game for iPad and iPhone: explore large painted scenes and find the objects listed below, with no timer and no penalty. French only for now. Questions or feedback: <a href="mailto:objectsahoy@icloud.com">objectsahoy@icloud.com</a>.</p>
+</section>
+
+<footer>
+  <nav aria-label="Liens"><a href="#aide">Aide</a><a href="confidentialite.html">Confidentialité</a><a href="mailto:objectsahoy@icloud.com">Contact</a><a href="#presse">Presse</a></nav>
+  <p>L'app ne collecte aucune donnée. © 2026 Thibaud Piquet</p>
+</footer>
+
+</div>
 </body>
 </html>
