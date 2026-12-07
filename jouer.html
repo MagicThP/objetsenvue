@@ -192,8 +192,8 @@ button{font:inherit;color:inherit}
   function trouves() { return partie.reduce(function (n, o) { return n + o.zones.length - reste(o); }, 0); }
   function dessinerPlateau() {
     plateau.textContent = "";
-    var tri = partie.slice().sort(function (a, b) { return (reste(a) === 0) - (reste(b) === 0); });
-    tri.forEach(function (o) {
+    // Un objet dont tous les exemplaires sont trouvés quitte la barre (masqué, la partie le garde).
+    partie.filter(function (o) { return reste(o) > 0; }).forEach(function (o) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "objet" + (reste(o) === 0 ? " trouve" : ""); b.dataset.id = o.id;
       b.setAttribute("aria-pressed", choisi === o.id ? "true" : "false");
