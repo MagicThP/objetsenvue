@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Objets en vue — Essayer une partie</title>
-<meta name="description" content="Une partie d'Objets en vue à jouer dans le navigateur : le port, dix sortes d'objets à retrouver, sans chrono.">
+<meta name="description" content="Une partie d'Objets en vue à jouer dans le navigateur : le port, des objets à retrouver, dont plusieurs en plusieurs exemplaires, sans chrono.">
 <link rel="canonical" href="https://magicthp.github.io/objetsenvue/jouer.html">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -180,7 +180,8 @@ button{font:inherit;color:inherit}
   function nouvellePartie() {
     // Comme dans le jeu : d'abord les objets à plusieurs exemplaires (3 ou plus), puis des objets uniques.
     var multiples = melanger(donnees.details.filter(function (d) { return d.zones.length >= 3; })).slice(0, donnees.multiples || 2);
-    var uniques = melanger(donnees.details.filter(function (d) { return d.zones.length < 3; })).slice(0, NOMBRE - multiples.length);
+    var places = (donnees.total || 25) - multiples.reduce(function (n, d) { return n + d.zones.length; }, 0);
+    var uniques = melanger(donnees.details.filter(function (d) { return d.zones.length === 1; })).slice(0, Math.max(3, places));
     var tirage = multiples.concat(uniques);
     partie = tirage.map(function (d) { return { id: d.id, nom: d.nom, zones: d.zones.map(function (z) { return { x: z[0] * W, y: z[1] * H, l: z[2] * W, h: z[3] * W, trouve: false }; }) }; });
     choisi = null; prochainIndice = 0; retirerIndice(); fin.classList.remove("visible");
