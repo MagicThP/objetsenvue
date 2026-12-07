@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Objets en vue — Essayer une partie</title>
+<meta name="description" content="Une partie d'Objets en vue à jouer dans le navigateur : la plage, dix objets à retrouver, sans chrono.">
+<link rel="canonical" href="https://magicthp.github.io/objetsenvue/jouer.html">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<style>
+:root{
+  --fond:#F7F4EC; --carte:#FFFDF8; --texte:#253A33; --doux:#4B5D55; --vert:#245B4B; --vert-clair:#DCE9E2;
+  --cuivre:#A35B2A; --trait:#E2DCCD; --serif:ui-serif,"New York","Iowan Old Style",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --fond:#151D1B; --carte:#1D2826; --texte:#F4F1E8; --doux:#C9D4CD; --vert:#B4DBC2; --vert-clair:#24423A;
+  --cuivre:#E4A273; --trait:#2E3B38;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--texte);background:var(--fond);display:flex;flex-direction:column;height:100dvh;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+.barre{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));background:var(--fond);border-bottom:1px solid var(--trait)}
+.rond{min-width:48px;height:48px;border-radius:24px;border:1px solid var(--trait);background:var(--carte);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--texte);font-size:1.4rem;cursor:pointer;padding:0 14px;gap:6px}
+.rond[disabled]{opacity:.55;cursor:default}
+.rond .attente{font-size:1rem;font-weight:600}
+.compteur{font-family:var(--serif);font-weight:600;font-size:1.5rem;padding:6px 18px;border-radius:24px;border:1px solid var(--trait);background:var(--carte)}
+.scene{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;background:#cfc6b2}
+.scene.saisie{cursor:grabbing}
+.affiche{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.affiche img{display:block;width:1536px;height:1024px;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.indice{position:absolute;border-radius:50%;background:rgba(163,91,42,.18);pointer-events:none}
+.indice svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.eclat{position:absolute;border-radius:50%;border:4px solid var(--cuivre);pointer-events:none;animation:eclat .6s ease-out forwards}
+@keyframes eclat{from{opacity:1;transform:scale(.6)}to{opacity:0;transform:scale(1.3)}}
+@media (prefers-reduced-motion:reduce){.eclat{animation:none;opacity:0}}
+.aide{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(92%,560px);background:rgba(255,253,248,.94);color:#253A33;border-radius:16px;padding:12px 16px;text-align:center;font-size:1rem;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.15);pointer-events:none}
+.plateau{display:flex;gap:10px;overflow-x:auto;padding:10px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:var(--fond);border-top:1px solid var(--trait);scrollbar-width:thin}
+.objet{flex:0 0 auto;width:104px;min-height:112px;border-radius:14px;border:2px solid var(--trait);background:var(--carte);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 6px 6px;cursor:pointer;text-align:center}
+.objet img{width:56px;height:44px;object-fit:contain}
+.objet .nom{font-size:.85rem;line-height:1.15;color:var(--doux)}
+.objet .reste{font-family:var(--serif);font-weight:600;font-size:1.05rem}
+.objet[aria-pressed="true"]{border-color:var(--cuivre);box-shadow:0 0 0 2px var(--cuivre) inset}
+.objet.trouve{opacity:.45}
+.objet.trouve .reste::before{content:"✓ "}
+.fin{position:fixed;inset:0;background:rgba(21,29,27,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+.fin.visible{display:flex}
+.fin div{background:var(--carte);color:var(--texte);border-radius:22px;padding:28px 24px;max-width:420px;text-align:center}
+.fin h2{font-family:var(--serif);color:var(--vert);font-size:2rem;margin:0 0 .4rem}
+.fin p{margin:0 0 1.2rem;color:var(--doux);line-height:1.5}
+.fin .actions{display:flex;flex-direction:column;gap:10px}
+.bouton{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 22px;border-radius:16px;background:var(--vert);color:var(--fond);font-weight:600;text-decoration:none;border:0;cursor:pointer}
+.bouton.secondaire{background:transparent;color:var(--vert);border:2px solid var(--vert)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="barre">
+  <a class="rond" href="./" aria-label="Retour au site">‹</a>
+  <span class="compteur" id="compteur" aria-live="polite">0 / 0</span>
+  <button class="rond" id="ampoule" type="button" aria-label="Indice">💡<span class="attente" id="attente"></span></button>
+</header>
+<main class="scene" id="scene" aria-label="La plage. Touchez les objets de la barre dans l'image.">
+  <div class="affiche" id="affiche"><img src="jeu/plage.jpg" alt="La plage peinte : la jetée, les baigneurs, les parasols et la promenade." width="1536" height="1024" id="image"></div>
+  <p class="aide" id="aide">Touchez dans l'image les objets de la barre. Glissez pour explorer ; pincez, utilisez la molette ou touchez deux fois pour zoomer. Pour un indice, choisissez un objet puis l'ampoule.</p>
+</main>
+<nav class="plateau" id="plateau" aria-label="Objets à trouver"></nav>
+<p class="sr" id="annonce" aria-live="polite"></p>
+<section class="fin" id="fin" role="dialog" aria-modal="true" aria-labelledby="fin-titre">
+  <div>
+    <h2 id="fin-titre">Tout est trouvé&nbsp;!</h2>
+    <p>Dans le jeu, chaque scène se rejoue avec d'autres objets, et 23 scènes vous attendent.</p>
+    <div class="actions">
+      <a class="bouton" href="https://testflight.apple.com/join/CTmQ5aWr">Essayer la bêta</a>
+      <button class="bouton secondaire" id="rejouer" type="button">Rejouer avec d'autres objets</button>
+      <a class="bouton secondaire" href="./">Retour au site</a>
+    </div>
+  </div>
+</section>
+<script>
+(function () {
+  "use strict";
+  var W = 1536, H = 1024, NOMBRE = 10, MARGE = 12, ATTENTE = 20;
+  var scene = document.getElementById("scene"), affiche = document.getElementById("affiche");
+  var plateau = document.getElementById("plateau"), compteur = document.getElementById("compteur");
+  var ampoule = document.getElementById("ampoule"), attente = document.getElementById("attente");
+  var aide = document.getElementById("aide"), annonce = document.getElementById("annonce");
+  var fin = document.getElementById("fin");
+  var calmes = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var donnees = null, partie = [], choisi = null, prochainIndice = 0, indiceVue = null;
+  var vue = { s: 1, x: 0, y: 0 }, min = 1, max = 4;
+
+  // --- Vue : zoom et déplacement ---
+  function taille() { return scene.getBoundingClientRect(); }
+  function borner() {
+    var r = taille(), w = W * vue.s, h = H * vue.s;
+    vue.x = w <= r.width ? (r.width - w) / 2 : Math.min(0, Math.max(r.width - w, vue.x));
+    vue.y = h <= r.height ? (r.height - h) / 2 : Math.min(0, Math.max(r.height - h, vue.y));
+  }
+  function appliquer() { borner(); affiche.style.transform = "translate(" + vue.x + "px," + vue.y + "px) scale(" + vue.s + ")"; }
+  function ajuster() {
+    var r = taille();
+    min = Math.max(r.width / W, r.height / H);
+    max = Math.max(min * 4, 1.5);
+    vue.s = min; vue.x = (r.width - W * min) / 2; vue.y = (r.height - H * min) / 2;
+    appliquer();
+  }
+  function zoomer(facteur, cx, cy) {
+    var s = Math.min(max, Math.max(min, vue.s * facteur));
+    var k = s / vue.s;
+    vue.x = cx - (cx - vue.x) * k; vue.y = cy - (cy - vue.y) * k; vue.s = s;
+    appliquer();
+  }
+  function versAffiche(cx, cy) { return { x: (cx - vue.x) / vue.s, y: (cy - vue.y) / vue.s }; }
+
+  // --- Gestes ---
+  var pointeurs = new Map(), depart = null, pincement = null, bouge = false, dernierTap = 0;
+  scene.addEventListener("pointerdown", function (e) {
+    try { scene.setPointerCapture(e.pointerId); } catch (x) { /* pointeur déjà relâché */ }
+    var r = taille();
+    pointeurs.set(e.pointerId, { x: e.clientX - r.left, y: e.clientY - r.top });
+    if (pointeurs.size === 1) { depart = { x: e.clientX, y: e.clientY, vx: vue.x, vy: vue.y }; bouge = false; scene.classList.add("saisie"); }
+    if (pointeurs.size === 2) { var p = Array.from(pointeurs.values()); pincement = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), s: vue.s }; bouge = true; }
+    masquerAide();
+  });
+  scene.addEventListener("pointermove", function (e) {
+    if (!pointeurs.has(e.pointerId)) return;
+    var r = taille();
+    pointeurs.set(e.pointerId, { x: e.clientX - r.left, y: e.clientY - r.top });
+    if (pointeurs.size === 2 && pincement) {
+      var p = Array.from(pointeurs.values());
+      var d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      zoomer((pincement.s * d / pincement.d) / vue.s, (p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2);
+    } else if (pointeurs.size === 1 && depart) {
+      var dx = e.clientX - depart.x, dy = e.clientY - depart.y;
+      if (Math.hypot(dx, dy) > 8) bouge = true;
+      if (bouge) { vue.x = depart.vx + dx; vue.y = depart.vy + dy; appliquer(); }
+    }
+  });
+  function relacher(e) {
+    if (!pointeurs.has(e.pointerId)) return;
+    var r = taille(), pt = pointeurs.get(e.pointerId);
+    pointeurs.delete(e.pointerId);
+    if (pointeurs.size < 2) pincement = null;
+    if (pointeurs.size === 1) { var reste = Array.from(pointeurs.values())[0]; depart = { x: reste.x + r.left, y: reste.y + r.top, vx: vue.x, vy: vue.y }; }
+    if (pointeurs.size === 0) {
+      scene.classList.remove("saisie");
+      if (!bouge && e.type === "pointerup") {
+        var maintenant = Date.now();
+        if (maintenant - dernierTap < 300) {
+          dernierTap = 0;
+          if (vue.s > min * 2.4) zoomer(min / vue.s, pt.x, pt.y); else zoomer(2.5, pt.x, pt.y);
+        } else {
+          dernierTap = maintenant;
+          toucher(pt.x, pt.y);
+        }
+      }
+      depart = null;
+    }
+  }
+  scene.addEventListener("pointerup", relacher);
+  scene.addEventListener("pointercancel", relacher);
+  scene.addEventListener("wheel", function (e) {
+    e.preventDefault(); masquerAide();
+    var r = taille();
+    zoomer(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  addEventListener("resize", function () { var c = vue.s / min; ajuster(); if (c > 1) zoomer(c, taille().width / 2, taille().height / 2); });
+
+  // --- Partie ---
+  function melanger(liste) { for (var i = liste.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = liste[i]; liste[i] = liste[j]; liste[j] = t; } return liste; }
+  function nouvellePartie() {
+    var tirage = melanger(donnees.details.slice()).slice(0, NOMBRE);
+    // le seul objet à deux exemplaires, s'il existe, est toujours de la partie, comme dans le jeu
+    var multiple = donnees.details.filter(function (d) { return d.zones.length > 1; })[0];
+    if (multiple && tirage.indexOf(multiple) < 0) tirage[tirage.length - 1] = multiple;
+    partie = tirage.map(function (d) { return { id: d.id, nom: d.nom, zones: d.zones.map(function (z) { return { x: z[0] * W, y: z[1] * H, l: z[2] * W, h: z[3] * W, trouve: false }; }) }; });
+    choisi = null; prochainIndice = 0; retirerIndice(); fin.classList.remove("visible");
+    dessinerPlateau(); ajuster();
+  }
+  function reste(o) { return o.zones.filter(function (z) { return !z.trouve; }).length; }
+  function total() { return partie.reduce(function (n, o) { return n + o.zones.length; }, 0); }
+  function trouves() { return partie.reduce(function (n, o) { return n + o.zones.length - reste(o); }, 0); }
+  function dessinerPlateau() {
+    plateau.textContent = "";
+    var tri = partie.slice().sort(function (a, b) { return (reste(a) === 0) - (reste(b) === 0); });
+    tri.forEach(function (o) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "objet" + (reste(o) === 0 ? " trouve" : "");
+      b.setAttribute("aria-pressed", choisi === o.id ? "true" : "false");
+      b.setAttribute("aria-label", o.nom + (reste(o) === 0 ? ", trouvé" : ", " + reste(o) + " à trouver"));
+      var img = document.createElement("img"); img.src = "jeu/v/" + o.id + ".png"; img.alt = "";
+      var nom = document.createElement("span"); nom.className = "nom"; nom.textContent = o.nom;
+      var n = document.createElement("span"); n.className = "reste"; n.textContent = reste(o) === 0 ? "" : String(reste(o));
+      b.append(img, nom, n);
+      b.addEventListener("click", function () { if (reste(o) === 0) return; choisi = choisi === o.id ? null : o.id; dessinerPlateau(); });
+      plateau.appendChild(b);
+    });
+    compteur.textContent = trouves() + " / " + total();
+  }
+  function toucher(cx, cy) {
+    var p = versAffiche(cx, cy), cote = 44 / vue.s, meilleur = null;
+    partie.forEach(function (o) {
+      o.zones.forEach(function (z) {
+        if (z.trouve) return;
+        var dx = Math.abs(p.x - z.x), dy = Math.abs(p.y - z.y);
+        if (dx > Math.max(z.l / 2 + MARGE, cote / 2) || dy > Math.max(z.h / 2 + MARGE, cote / 2)) return;
+        var d = Math.hypot(dx, dy);
+        if (!meilleur || d < meilleur.d) meilleur = { o: o, z: z, d: d };
+      });
+    });
+    if (!meilleur) return;
+    meilleur.z.trouve = true;
+    eclat(meilleur.z);
+    if (indiceVue && indiceVue.objet === meilleur.o.id) retirerIndice();
+    if (choisi === meilleur.o.id && reste(meilleur.o) === 0) choisi = null;
+    annonce.textContent = meilleur.o.nom + " trouvé. " + trouves() + " sur " + total() + ".";
+    dessinerPlateau();
+    if (trouves() === total()) setTimeout(function () { fin.classList.add("visible"); document.getElementById("rejouer").focus(); }, calmes ? 0 : 500);
+  }
+  function eclat(z) {
+    if (calmes) return;
+    var t = Math.max(z.l, z.h) + 24, e = document.createElement("div");
+    e.className = "eclat"; e.style.width = e.style.height = t + "px";
+    e.style.left = (z.x - t / 2) + "px"; e.style.top = (z.y - t / 2) + "px";
+    affiche.appendChild(e); setTimeout(function () { e.remove(); }, 700);
+  }
+
+  // --- Indice : une zone, pas l'objet exact ---
+  function retirerIndice() { if (indiceVue) indiceVue.el.remove(); indiceVue = null; }
+  function minuterie() {
+    var s = Math.ceil((prochainIndice - Date.now()) / 1000);
+    if (s > 0) { ampoule.disabled = true; attente.textContent = s + " s"; setTimeout(minuterie, 250); }
+    else { ampoule.disabled = false; attente.textContent = ""; }
+  }
+  ampoule.addEventListener("click", function () {
+    if (Date.now() < prochainIndice) return;
+    var cible = partie.filter(function (o) { return reste(o) > 0 && (!choisi || o.id === choisi); })[0]
+      || partie.filter(function (o) { return reste(o) > 0; })[0];
+    if (!cible) return;
+    var z = cible.zones.filter(function (z) { return !z.trouve; })[0];
+    retirerIndice();
+    var t = 96 / vue.s, portee = 26 / vue.s;
+    var cx = z.x + (Math.random() * 2 - 1) * portee, cy = z.y + (Math.random() * 2 - 1) * portee;
+    var el = document.createElement("div"); el.className = "indice";
+    el.style.width = el.style.height = t + "px"; el.style.left = (cx - t / 2) + "px"; el.style.top = (cy - t / 2) + "px";
+    var l = 4 / vue.s;
+    el.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="none" stroke="#fff" stroke-width="' + (8 / t * 100) + '"/><circle cx="50" cy="50" r="49" fill="none" stroke="#A35B2A" stroke-width="' + (l / t * 100) + '" stroke-dasharray="' + (10 / t * 100) + ' ' + (7 / t * 100) + '"/></svg>';
+    affiche.appendChild(el);
+    indiceVue = { el: el, objet: cible.id };
+    annonce.textContent = "Indice : regardez dans le cercle pour " + cible.nom + ".";
+    // amène la zone à l'écran si elle est hors champ
+    var r = taille(), sx = cx * vue.s + vue.x, sy = cy * vue.s + vue.y;
+    if (sx < 40 || sx > r.width - 40 || sy < 40 || sy > r.height - 40) { vue.x = r.width / 2 - cx * vue.s; vue.y = r.height / 2 - cy * vue.s; appliquer(); }
+    prochainIndice = Date.now() + ATTENTE * 1000; minuterie();
+  });
+
+  if (aide && matchMedia("(pointer: coarse)").matches) aide.textContent = "Touchez dans l'image les objets de la barre. Glissez pour explorer ; pincez ou touchez deux fois pour zoomer. Pour un indice, touchez un objet de la barre puis l'ampoule.";
+  function masquerAide() { if (aide) { aide.remove(); aide = null; } }
+  document.getElementById("rejouer").addEventListener("click", nouvellePartie);
+
+  fetch("jeu/plage.json").then(function (r) { return r.json(); }).then(function (d) {
+    donnees = d;
+    var img = document.getElementById("image");
+    if (img.complete) nouvellePartie(); else img.addEventListener("load", nouvellePartie);
+  });
+})();
+</script>
+</body>
+</html>
