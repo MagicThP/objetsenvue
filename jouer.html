@@ -35,6 +35,8 @@ button{font:inherit;color:inherit}
 .eclat{position:absolute;border-radius:50%;border:4px solid var(--cuivre);pointer-events:none;animation:eclat .6s ease-out forwards}
 @keyframes eclat{from{opacity:1;transform:scale(.6)}to{opacity:0;transform:scale(1.3)}}
 @media (prefers-reduced-motion:reduce){.eclat{animation:none;opacity:0}}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;z-index:2}
+.zoom button{width:48px;height:48px;border-radius:24px;border:1px solid var(--trait);background:var(--carte);color:var(--texte);font-size:1.5rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .aide{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(92%,560px);background:rgba(255,253,248,.94);color:#253A33;border-radius:16px;padding:12px 16px;text-align:center;font-size:1rem;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.15);pointer-events:none}
 .plateau{display:flex;gap:10px;overflow-x:auto;padding:10px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:var(--fond);border-top:1px solid var(--trait);scrollbar-width:thin}
 .objet{flex:0 0 auto;width:104px;min-height:112px;border-radius:14px;border:2px solid var(--trait);background:var(--carte);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 6px 6px;cursor:pointer;text-align:center}
@@ -63,7 +65,8 @@ button{font:inherit;color:inherit}
 </header>
 <main class="scene" id="scene" aria-label="Le port. Touchez les objets de la barre dans l'image.">
   <div class="affiche" id="affiche"><img src="jeu/port/scene.jpg" alt="Le port peint : les bateaux, les quais, les terrasses et les maisons." width="2000" height="1340" id="image"></div>
-  <p class="aide" id="aide">Touchez dans l'image les objets de la barre. Glissez pour explorer ; pincez, utilisez la molette ou touchez deux fois pour zoomer. Pour un indice, choisissez un objet puis l'ampoule.</p>
+  <div class="zoom" role="group" aria-label="Zoom"><button type="button" id="plus" aria-label="Zoomer">+</button><button type="button" id="moins" aria-label="Dézoomer">−</button><button type="button" id="tout" aria-label="Voir toute l'image">⤢</button></div>
+  <p class="aide" id="aide">Touchez dans l'image les objets de la barre. Glissez pour explorer ; pincez, utilisez la molette, les boutons + et − ou touchez deux fois pour zoomer ; ⤢ montre toute l'image. Pour un indice, choisissez un objet puis l'ampoule.</p>
 </main>
 <nav class="plateau" id="plateau" aria-label="Objets à trouver"></nav>
 <p class="sr" id="annonce" aria-live="polite"></p>
@@ -101,9 +104,13 @@ button{font:inherit;color:inherit}
   function appliquer() { borner(); affiche.style.transform = "translate(" + vue.x + "px," + vue.y + "px) scale(" + vue.s + ")"; }
   function ajuster() {
     var r = taille();
-    min = Math.max(r.width / W, r.height / H);
-    max = Math.max(min * 4, 1.5);
-    vue.s = min; vue.x = (r.width - W * min) / 2; vue.y = (r.height - H * min) / 2;
+    // On peut toujours dézoomer jusqu'à voir toute l'image. Au départ : l'image entière sur un écran
+    // en largeur (ordinateur, tablette couchée), l'écran rempli sur un écran en hauteur (téléphone).
+    var entier = Math.min(r.width / W, r.height / H), plein = Math.max(r.width / W, r.height / H);
+    min = entier;
+    max = Math.max(plein * 4, 1.5);
+    vue.s = r.width >= r.height ? entier : plein;
+    vue.x = (r.width - W * vue.s) / 2; vue.y = (r.height - H * vue.s) / 2;
     appliquer();
   }
   function zoomer(facteur, cx, cy) {
@@ -150,7 +157,7 @@ button{font:inherit;color:inherit}
         var maintenant = Date.now();
         if (maintenant - dernierTap < 300) {
           dernierTap = 0;
-          if (vue.s > min * 2.4) zoomer(min / vue.s, pt.x, pt.y); else zoomer(2.5, pt.x, pt.y);
+          if (vue.s >= max * 0.6) zoomer(min / vue.s, pt.x, pt.y); else zoomer(2.5, pt.x, pt.y);
         } else {
           dernierTap = maintenant;
           toucher(pt.x, pt.y);
@@ -256,7 +263,12 @@ button{font:inherit;color:inherit}
     prochainIndice = Date.now() + ATTENTE * 1000; minuterie();
   });
 
-  if (aide && matchMedia("(pointer: coarse)").matches) aide.textContent = "Touchez dans l'image les objets de la barre. Glissez pour explorer ; pincez ou touchez deux fois pour zoomer. Pour un indice, touchez un objet de la barre puis l'ampoule.";
+  if (aide && matchMedia("(pointer: coarse)").matches) aide.textContent = "Touchez dans l'image les objets de la barre. Glissez pour explorer ; pincez ou touchez deux fois pour zoomer ; ⤢ montre toute l'image. Pour un indice, touchez un objet de la barre puis l'ampoule.";
+  function centre() { var r = taille(); return [r.width / 2, r.height / 2]; }
+  document.getElementById("plus").addEventListener("click", function () { masquerAide(); var c = centre(); zoomer(1.6, c[0], c[1]); });
+  document.getElementById("moins").addEventListener("click", function () { masquerAide(); var c = centre(); zoomer(1 / 1.6, c[0], c[1]); });
+  document.getElementById("tout").addEventListener("click", function () { masquerAide(); var c = centre(); zoomer(min / vue.s, c[0], c[1]); });
+  ["plus", "moins", "tout"].forEach(function (id) { document.getElementById(id).addEventListener("pointerdown", function (e) { e.stopPropagation(); }); });
   function masquerAide() { if (aide) { aide.remove(); aide = null; } }
   document.getElementById("rejouer").addEventListener("click", nouvellePartie);
 
