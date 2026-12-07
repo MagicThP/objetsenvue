@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://magicthp.github.io/objetsenvue/sitemap.xml
