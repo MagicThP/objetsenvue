@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Objets en vue — Essayer une partie</title>
-<meta name="description" content="Une partie d'Objets en vue à jouer dans le navigateur : la plage, dix objets à retrouver, sans chrono.">
+<meta name="description" content="Une partie d'Objets en vue à jouer dans le navigateur : le port, dix sortes d'objets à retrouver, sans chrono.">
 <link rel="canonical" href="https://magicthp.github.io/objetsenvue/jouer.html">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -29,7 +29,7 @@ button{font:inherit;color:inherit}
 .scene{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;background:#cfc6b2}
 .scene.saisie{cursor:grabbing}
 .affiche{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-.affiche img{display:block;width:1536px;height:1024px;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.affiche img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .indice{position:absolute;border-radius:50%;background:rgba(163,91,42,.18);pointer-events:none}
 .indice svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .eclat{position:absolute;border-radius:50%;border:4px solid var(--cuivre);pointer-events:none;animation:eclat .6s ease-out forwards}
@@ -61,8 +61,8 @@ button{font:inherit;color:inherit}
   <span class="compteur" id="compteur" aria-live="polite">0 / 0</span>
   <button class="rond" id="ampoule" type="button" aria-label="Indice">💡<span class="attente" id="attente"></span></button>
 </header>
-<main class="scene" id="scene" aria-label="La plage. Touchez les objets de la barre dans l'image.">
-  <div class="affiche" id="affiche"><img src="jeu/plage.jpg" alt="La plage peinte : la jetée, les baigneurs, les parasols et la promenade." width="1536" height="1024" id="image"></div>
+<main class="scene" id="scene" aria-label="Le port. Touchez les objets de la barre dans l'image.">
+  <div class="affiche" id="affiche"><img src="jeu/port/scene.jpg" alt="Le port peint : les bateaux, les quais, les terrasses et les maisons." width="2000" height="1340" id="image"></div>
   <p class="aide" id="aide">Touchez dans l'image les objets de la barre. Glissez pour explorer ; pincez, utilisez la molette ou touchez deux fois pour zoomer. Pour un indice, choisissez un objet puis l'ampoule.</p>
 </main>
 <nav class="plateau" id="plateau" aria-label="Objets à trouver"></nav>
@@ -81,7 +81,7 @@ button{font:inherit;color:inherit}
 <script>
 (function () {
   "use strict";
-  var W = 1536, H = 1024, NOMBRE = 10, MARGE = 12, ATTENTE = 20;
+  var W = 2000, H = 1340, NOMBRE = 10, MARGE = 12, ATTENTE = 20;
   var scene = document.getElementById("scene"), affiche = document.getElementById("affiche");
   var plateau = document.getElementById("plateau"), compteur = document.getElementById("compteur");
   var ampoule = document.getElementById("ampoule"), attente = document.getElementById("attente");
@@ -171,10 +171,10 @@ button{font:inherit;color:inherit}
   // --- Partie ---
   function melanger(liste) { for (var i = liste.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = liste[i]; liste[i] = liste[j]; liste[j] = t; } return liste; }
   function nouvellePartie() {
-    var tirage = melanger(donnees.details.slice()).slice(0, NOMBRE);
-    // le seul objet à deux exemplaires, s'il existe, est toujours de la partie, comme dans le jeu
-    var multiple = donnees.details.filter(function (d) { return d.zones.length > 1; })[0];
-    if (multiple && tirage.indexOf(multiple) < 0) tirage[tirage.length - 1] = multiple;
+    // Comme dans le jeu : d'abord les objets à plusieurs exemplaires (3 ou plus), puis des objets uniques.
+    var multiples = melanger(donnees.details.filter(function (d) { return d.zones.length >= 3; })).slice(0, donnees.multiples || 2);
+    var uniques = melanger(donnees.details.filter(function (d) { return d.zones.length < 3; })).slice(0, NOMBRE - multiples.length);
+    var tirage = multiples.concat(uniques);
     partie = tirage.map(function (d) { return { id: d.id, nom: d.nom, zones: d.zones.map(function (z) { return { x: z[0] * W, y: z[1] * H, l: z[2] * W, h: z[3] * W, trouve: false }; }) }; });
     choisi = null; prochainIndice = 0; retirerIndice(); fin.classList.remove("visible");
     dessinerPlateau(); ajuster();
@@ -190,7 +190,7 @@ button{font:inherit;color:inherit}
       b.type = "button"; b.className = "objet" + (reste(o) === 0 ? " trouve" : "");
       b.setAttribute("aria-pressed", choisi === o.id ? "true" : "false");
       b.setAttribute("aria-label", o.nom + (reste(o) === 0 ? ", trouvé" : ", " + reste(o) + " à trouver"));
-      var img = document.createElement("img"); img.src = "jeu/v/" + o.id + ".png"; img.alt = "";
+      var img = document.createElement("img"); img.src = "jeu/port/v/" + o.id + ".png"; img.alt = "";
       var nom = document.createElement("span"); nom.className = "nom"; nom.textContent = o.nom;
       var n = document.createElement("span"); n.className = "reste"; n.textContent = reste(o) === 0 ? "" : String(reste(o));
       b.append(img, nom, n);
@@ -260,8 +260,9 @@ button{font:inherit;color:inherit}
   function masquerAide() { if (aide) { aide.remove(); aide = null; } }
   document.getElementById("rejouer").addEventListener("click", nouvellePartie);
 
-  fetch("jeu/plage.json").then(function (r) { return r.json(); }).then(function (d) {
+  fetch("jeu/port/scene.json").then(function (r) { return r.json(); }).then(function (d) {
     donnees = d;
+    var im = document.getElementById("image"); W = im.naturalWidth || W; H = im.naturalHeight || H;
     var img = document.getElementById("image");
     if (img.complete) nouvellePartie(); else img.addEventListener("load", nouvellePartie);
   });
