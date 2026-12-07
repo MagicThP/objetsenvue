@@ -52,7 +52,8 @@ section{padding:56px 0;border-top:1px solid var(--trait)}
 .temps figure{margin:0;background:var(--carte);border:1px solid var(--trait);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:18px}
 .temps .num{display:inline-flex;width:40px;height:40px;border-radius:50%;align-items:center;justify-content:center;background:var(--cuivre);color:#fff;font-weight:700;margin-bottom:8px}
 .temps p{margin:0;color:var(--doux)}
-.ecran-iphone{border-radius:26px;overflow:hidden;border:6px solid #1f2523;max-width:260px;margin:auto auto 0}
+.ecran-iphone{border-radius:26px;overflow:hidden;border:6px solid #1f2523;max-width:min(260px,100%);margin:auto auto 0}
+.temps figure{min-width:0}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
 .duo.inverse > :first-child{order:2}
 .liste{padding:0;margin:0;list-style:none}
