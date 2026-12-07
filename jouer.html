@@ -195,7 +195,7 @@ button{font:inherit;color:inherit}
     var tri = partie.slice().sort(function (a, b) { return (reste(a) === 0) - (reste(b) === 0); });
     tri.forEach(function (o) {
       var b = document.createElement("button");
-      b.type = "button"; b.className = "objet" + (reste(o) === 0 ? " trouve" : "");
+      b.type = "button"; b.className = "objet" + (reste(o) === 0 ? " trouve" : ""); b.dataset.id = o.id;
       b.setAttribute("aria-pressed", choisi === o.id ? "true" : "false");
       b.setAttribute("aria-label", o.nom + (reste(o) === 0 ? ", trouvé" : ", " + reste(o) + " à trouver"));
       var img = document.createElement("img"); img.src = "jeu/port/v/" + o.id + ".png"; img.alt = "";
@@ -220,21 +220,45 @@ button{font:inherit;color:inherit}
     });
     if (!meilleur) return;
     meilleur.z.trouve = true;
-    eclat(meilleur.z);
     if (indiceVue && indiceVue.objet === meilleur.o.id) retirerIndice();
     if (choisi === meilleur.o.id && reste(meilleur.o) === 0) choisi = null;
     annonce.textContent = meilleur.o.nom + " trouvé. " + trouves() + " sur " + total() + ".";
-    dessinerPlateau();
-    if (trouves() === total()) setTimeout(function () { fin.classList.add("visible"); document.getElementById("rejouer").focus(); }, calmes ? 0 : 500);
+    compteur.textContent = trouves() + " / " + total();
+    var fini = trouves() === total();
+    celebrer(meilleur.o, meilleur.z, function () {
+      dessinerPlateau();
+      var b = plateau.querySelector('[data-id="' + meilleur.o.id + '"]');
+      if (b && !calmes) b.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" });
+      if (fini) setTimeout(function () { fin.classList.add("visible"); document.getElementById("rejouer").focus(); }, calmes ? 0 : 350);
+    });
   }
-  function eclat(z) {
-    if (calmes) return;
-    var t = Math.max(z.l, z.h) + 24, e = document.createElement("div");
-    e.className = "eclat"; e.style.width = e.style.height = t + "px";
-    e.style.left = (z.x - t / 2) + "px"; e.style.top = (z.y - t / 2) + "px";
-    affiche.appendChild(e); setTimeout(function () { e.remove(); }, 700);
+  // Comme dans le jeu : le décor ne bouge pas ; deux anneaux s'ouvrent, puis une copie du détail
+  // grossit et file vers sa vignette dans la barre.
+  function celebrer(o, z, apres) {
+    if (calmes) { apres(); return; }
+    var r = taille();
+    var cx = r.left + z.x * vue.s + vue.x, cy = r.top + z.y * vue.s + vue.y;
+    [["#A35B2A", 0, .45], ["#fff", 120, 0]].forEach(function (a) {
+      var ring = document.createElement("div");
+      ring.style.cssText = "position:fixed;left:" + (cx - 60) + "px;top:" + (cy - 60) + "px;width:120px;height:120px;border-radius:50%;border:8px solid " + a[0] + ";background:rgba(255,255,255," + a[2] + ");pointer-events:none;z-index:4";
+      document.body.appendChild(ring);
+      ring.animate([{ transform: "scale(.4)", opacity: 1 }, { transform: "scale(1.5)", opacity: 0 }], { duration: 750, delay: a[1], easing: "ease-out", fill: "forwards" }).onfinish = function () { ring.remove(); };
+    });
+    var w = Math.max(z.l * vue.s, 24), h = Math.max(z.h * vue.s, 24);
+    var copie = document.createElement("div");
+    copie.style.cssText = "position:fixed;left:" + (cx - w / 2) + "px;top:" + (cy - h / 2) + "px;width:" + w + "px;height:" + h + "px;pointer-events:none;z-index:5;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.25);background-image:url(" + document.getElementById("image").src + ");background-size:" + (W * vue.s) + "px " + (H * vue.s) + "px;background-position:" + (-(z.x - z.l / 2) * vue.s) + "px " + (-(z.y - z.h / 2) * vue.s) + "px";
+    document.body.appendChild(copie);
+    var gros = Math.max(1.6, 72 / Math.max(w, h));
+    copie.animate([{ transform: "scale(1)" }, { transform: "scale(" + gros * 1.12 + ")", offset: .7 }, { transform: "scale(" + gros + ")" }], { duration: 450, easing: "ease-out", fill: "forwards" }).onfinish = function () {
+      var b = plateau.querySelector('[data-id="' + o.id + '"]'), tx = cx, ty = r.bottom + 30;
+      if (b) {
+        var br = b.getBoundingClientRect(), pr = plateau.getBoundingClientRect();
+        tx = Math.min(Math.max(br.left + br.width / 2, pr.left + 30), pr.right - 30);
+        ty = Math.min(Math.max(br.top + br.height / 2, pr.top + 30), pr.bottom - 30);
+      }
+      copie.animate([{ transform: "translate(0,0) scale(" + gros + ")", opacity: 1 }, { transform: "translate(" + (tx - cx) + "px," + (ty - cy) + "px) scale(" + gros * .5 + ")", opacity: 0 }], { duration: 450, delay: 150, easing: "ease-in", fill: "forwards" }).onfinish = function () { copie.remove(); apres(); };
+    };
   }
-
   // --- Indice : une zone, pas l'objet exact ---
   function retirerIndice() { if (indiceVue) indiceVue.el.remove(); indiceVue = null; }
   function minuterie() {
